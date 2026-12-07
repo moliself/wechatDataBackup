@@ -14,19 +14,17 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.22'
-          cache: false # 原仓库无 go.sum，关闭默认缓存以避免 Restore cache failed 警告
+          cache: false
 
       - name: 1. Download Dependencies & Generate go.sum
         run: go mod tidy
 
-      - name: 2. Go Static Security Scan (gosec)
-        uses: securego/gosec@master
-        with:
-          args: '-no-fail -fmt text -out gosec-report.txt ./...'
-
-      - name: Print gosec Report to Console
+      - name: 2. Install & Run gosec (Native Windows Binary)
         shell: pwsh
-        run: Get-Content gosec-report.txt
+        run: |
+          go install github.com/securego/gosec/v2/cmd/gosec@latest
+          gosec -no-fail -fmt text -out gosec-report.txt ./...
+          Get-Content gosec-report.txt
 
       - name: 3. Go Vulnerability Check (govulncheck)
         shell: pwsh
